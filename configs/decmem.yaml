@@ -1,0 +1,74 @@
+# WorldMem diffusion training config with Long-Term Memory (LTM)
+# Replaces the flex_attention self-attn path with STM (sliding-window dense via
+# flex_attention) + LTM (sparse block attention on H100 SM90), gated by a
+# zero-init mem_proj so initial step output matches the prior dense behaviour.
+
+trainer: diffusion
+causal: true
+mixed_precision: true
+seed: 0
+
+# Data
+# CSV columns: video_path, action_path  (WorldMem format)
+data_path: data/train.csv
+num_frames: 60          # latent frame count; dataset loads (21-1)*4+1=81 video frames
+sample_strategy: random
+load_raw_video: true
+
+# CFG: probability of dropping action conditioning (zeros actions + identity viewmats)
+proportion_empty_prompts: 0.1
+
+# Model
+image_or_video_shape:
+- 1
+- 60
+- 16
+- 44
+- 80
+
+model_kwargs:
+  timestep_shift: 5.0
+  local_attn_size: -1
+  sink_size: 0
+  use_action_encoder: true
+  action_dim: 25
+  latent_channels: 16
+  # ── LTM ──
+  use_ltm_attn: true
+  ltm_tile_size: [1, 8, 8]
+  ltm_topk: 80                 # top-k key blocks per query block (matches ar_mem default)
+  stm_sliding_window: 8        # STM window = 2 * num_frame_per_block (= 2 * 4 frames)
+
+# Training hyperparams
+num_train_timestep: 1000
+timestep_shift: 5.0
+guidance_scale: 1.0
+teacher_forcing: true
+noise_augmentation_max_timestep: 0
+generator_ckpt: exps/dense/checkpoint_model_010000/model.pt
+
+lr: 2.0e-5
+beta1: 0.9
+beta2: 0.999
+weight_decay: 0.01
+batch_size: 1
+gradient_checkpointing: true
+num_frame_per_block: 4
+sharding_strategy: hybrid_full
+
+# Logging / saving
+no_save: false
+no_visualize: true
+log_iters: 500
+# ema_weight: 0.999
+# ema_start_step: 500
+gc_interval: 100
+wandb_host: "https://api.wandb.ai"
+wandb_key: ""
+wandb_entity: ""
+wandb_project: ""
+negative_prompt: ""
+
+# FSDP wrap strategy
+generator_fsdp_wrap_strategy: size
+text_encoder_fsdp_wrap_strategy: size
