@@ -21,6 +21,8 @@
 </div>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/AAAI-2027-blueviolet">
+  &nbsp;
   <a href='https://jeffreyyzh.github.io/DecMem-Page/'><img src='https://img.shields.io/badge/Project-Page-Green'></a>
   &nbsp;
   <a href="https://arxiv.org/abs/2605.31336"><img src="https://img.shields.io/static/v1?label=Arxiv&message=DecMem&color=red&logo=arxiv"></a>
@@ -51,6 +53,7 @@
 
 ## 🔥 Updates
 
+- **[2026.12.11]**: 🎉 DecMem has been accepted to **AAAI 2027**!
 - **[2026.06.01]**: Release the [Training and Inference Code](https://github.com/KlingAIResearch/DecMem) and the [Checkpoints](https://huggingface.co/KlingTeam/DecMem).
 - **[2026.06.01]**: Release the [Project Page](https://jeffreyyzh.github.io/DecMem-Page/) and the [Arxiv](https://arxiv.org/abs/2605.31336) version.
 
